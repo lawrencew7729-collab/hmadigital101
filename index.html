@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Media Shorts - Employee Training</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;700&family=Urbanist:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Noto Sans', 'Urbanist', 'sans-serif'],
+                        heading: ['Urbanist', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            800: '#1E293B',
+                            900: '#0F172A',
+                        },
+                        sky: {
+                            400: '#38BDF8',
+                        },
+                        indigo: {
+                            400: '#818CF8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base Reset & Prevent Scrolling */
+        body {
+            background-color: #0F172A;
+            margin: 0;
+            overflow: hidden; /* Important for presentation mode */
+            font-family: 'Noto Sans', sans-serif;
+            color: #CBD5E1;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Urbanist', sans-serif;
+        }
+
+        /* Presentation Area Scaling */
+        #presentation-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        #presentation-area {
+            width: 1280px;
+            height: 720px;
+            position: relative;
+            transform-origin: center center;
+            transition: transform 0.1s ease-out;
+        }
+
+        /* Slide Transitions */
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+            transform: scale(0.95);
+            background-color: #1E293B;
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            padding: 60px;
+            z-index: 0;
+        }
+
+        .slide.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1);
+            z-index: 10;
+        }
+
+        /* Abstract Background Elements */
+        .slide::before {
+            background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.15), transparent 50%),
+                        radial-gradient(circle at bottom left, rgba(129, 140, 248, 0.15), transparent 50%);
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .slide-content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            width: 100%;
+        }
+
+        /* Specific Components */
+        .slide-title {
+            border-left: 6px solid #38BDF8;
+            padding-left: 15px;
+            font-size: 42px;
+            font-weight: 700;
+            color: #F8FAFC;
+            margin-bottom: 40px;
+        }
+
+        .timeline-line {
+            background-color: rgba(56, 189, 248, 0.3);
+            height: 4px;
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform: translateY(-2px);
+            width: 100%;
+            z-index: 0;
+        }
+
+        .timeline-item::after {
+            content: '';
+            background-color: #1E293B;
+            border-radius: 50%;
+            border: 4px solid #38BDF8;
+            height: 24px;
+            width: 24px;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1;
+        }
+
+        /* Image Wrapper */
+        .image-wrapper.vertical {
+            height: 480px;
+            width: 270px;
+            margin: 0 auto;
+            flex-shrink: 0;
+            border: 4px solid #38BDF8;
+            background-color: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        /* Progress Bar */
+        #progress-bar-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background-color: rgba(255, 255, 255, 0.1);
+            z-index: 50;
+        }
+        
+        #progress-bar {
+            height: 100%;
+            background-color: #38BDF8;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Navigation Controls */
+        .nav-btn {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            color: #38BDF8;
+            transition: all 0.2s;
+        }
+        .nav-btn:hover {
+            background: #38BDF8;
+            color: #0F172A;
+            transform: scale(1.1);
+        }
+        .nav-btn:disabled {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="progress-bar-container">
+        <div id="progress-bar"></div>
+    </div>
+
+    <!-- Main Presentation Scalable Wrapper -->
+    <div id="presentation-wrapper">
+        <div id="presentation-area">
+            
+            <!-- Presenter Logo (Global) -->
+            <img src="https://i.imgur.com/jqjylaT.png" alt="HMA Digital 101 Logo" class="absolute top-10 right-10 h-12 z-50 object-contain drop-shadow-md opacity-90">
+
+            <div class="slide active">
+                <div class="slide-content items-center justify-center text-center">
+                    <h1 class="text-7xl font-bold text-slate-50 leading-tight tracking-wide max-w-4xl">
+                        Social Media Shorts <span class="text-sky-400">Basics</span>
+                    </h1>
+                    <p class="text-2xl text-slate-400 mt-8 font-light">
+                        Internal Employee Training | Master the Golden Rules & Formats
+                    </p>
+                </div>
+            </div>
+
+            <div class="slide">
+                <div class="slide-content">
+                    <h2 class="slide-title">Why Shorts? & The Golden Rules</h2>
+                    <div class="flex-grow flex items-center justify-center">
+                        <div class="flex gap-10 items-stretch w-full">
+                            <div class="flex-1 bg-slate-900/60 border border-sky-400/20 rounded-xl p-8 flex flex-col hover:-translate-y-2 transition-transform duration-300">
+                                <i class="fa-solid fa-chart-line text-sky-400 text-5xl mb-6"></i>
+                                <h3 class="text-2xl font-bold text-slate-50 mb-4">Platform Trend</h3>
+                                <p class="text-lg leading-relaxed text-slate-300">Shorts (TikTok, IG Reels, YT Shorts) are currently the most efficient format for gaining organic traffic, far exceeding text or image posts.</p>
+                            </div>
+                            <div class="flex-1 bg-slate-900/60 border border-sky-400/20 rounded-xl p-8 flex flex-col hover:-translate-y-2 transition-transform duration-300">
+                                <i class="fa-solid fa-mobile-screen text-sky-400 text-5xl mb-6 block"></i>
+                                <h3 class="text-2xl font-bold text-slate-50 mb-4">Format Standard</h3>
+                                <p class="text-lg text-slate-300 leading-relaxed">Must be a <strong>9:16</strong> vertical full-screen ratio. Avoid putting key info at the bottom or right side where platform UI buttons hide it.</p>
+                            </div>
+                            <div class="flex-1 bg-slate-900/60 border border-sky-400/20 rounded-xl p-8 flex flex-col hover:-translate-y-2 transition-transform duration-300">
+                                <i class="fa-solid fa-stopwatch text-sky-400 text-5xl mb-6 block"></i>
+                                <h3 class="text-2xl font-bold text-slate-50 mb-4">The 3-Second Law</h3>
+                                <p class="text-lg text-slate-300 leading-relaxed">Audience attention span is just 3 seconds. If you don't hook them instantly, over 50% will scroll away. 15-60 seconds is enough.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide">
+                <div class="slide-content">
+                    <h2 class="slide-title">The "Audience Filter" Law</h2>
+                    <p class="text-xl mb-8 text-slate-200"><strong>There is no single video that appeals to everyone.</strong> Before you press record, clarify these boundaries:</p>
+                    <div class="flex-grow flex items-center justify-center">
+                        <div class="flex gap-10 items-stretch w-full">
+                            <div class="flex-1 bg-slate-900/60 border border-sky-400/20 rounded-xl p-8 flex flex-col">
+                                <i class="fa-solid fa-bullseye text-sky-400 text-5xl mb-6"></i>
+                                <h3 class="text-2xl font-bold text-slate-50 mb-4">1. Speak to One Avatar</h3>
+                                <p class="text-lg text-slate-300">Are you talking to a busy CEO, an entry-level clerk, or a tired parent? Pick ONE target audience per video. Speak their specific language and name their specific problems.</p>
+                            </div>
+                            <div class="flex-1 bg-slate-900/60 border border-sky-400/20 rounded-xl p-8 flex flex-col">
+                                <i class="fa-solid fa-user-xmark text-sky-400 text-5xl mb-6"></i>
+                                <h3 class="text-2xl font-bold text-slate-50 mb-4">2. Repel the Wrong People</h3>
+                                <p class="text-lg text-slate-300">Your video should actively filter out non-buyers. If your product is premium B2B software, don't use teenage slang or generic memes just for views.</p>
+                            </div>
+                            <div class="flex-1 bg-slate-900/60 border border-sky-400/20 rounded-xl p-8 flex flex-col">
+                                <i class="fa-solid fa-flask text-sky-400 text-5xl mb-6"></i>
+                                <h3 class="text-2xl font-bold text-slate-50 mb-4">3. Pick One Format</h3>
+                                <p class="text-lg text-slate-300">Will you build trust through a <strong class="text-slate-50">talking-head</strong>? Prove expertise with a <strong class="text-slate-50">behind-the-scenes process</strong>? Or show impact with a <strong class="text-slate-50">Before & After</strong>?</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide">
+                <div class="slide-content">
+                    <h2 class="slide-title">Standard Script Structure</h2>
+                    <div class="flex-grow flex items-center justify-center relative w-full h-full">
+                        <div class="flex justify-between items-stretch w-full relative h-full">
+                            <div class="timeline-line"></div>
+                            
+                            <div class="timeline-item relative text-center w-1/3">
+                                <div class="absolute w-full bg-slate-900/80 p-6 rounded-xl border border-white/5 bottom-1/2 mb-10">
+                                    <h3 class="text-2xl font-bold text-sky-400 mb-2">0-3s: The Hook</h3>
+                                    <p class="text-base text-slate-300"><strong class="text-slate-50">Break the scroll.</strong><br>Directly point out a pain point or show a visually shocking result. Skip the "Hi guys..." intro.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="timeline-item relative text-center w-1/3">
+                                <div class="absolute w-full bg-slate-900/80 p-6 rounded-xl border border-white/5 top-1/2 mt-10">
+                                    <h3 class="text-2xl font-bold text-sky-400 mb-2">3-45s: The Body</h3>
+                                    <p class="text-base text-slate-300"><strong class="text-slate-50">Deliver value fast.</strong><br>Be logical (Step 1, 2, 3). No fluff. Keep the pace moving by changing angles or popping up text.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="timeline-item relative text-center w-1/3">
+                                <div class="absolute w-full bg-slate-900/80 p-6 rounded-xl border border-white/5 bottom-1/2 mb-10">
+                                    <h3 class="text-2xl font-bold text-sky-400 mb-2">45s+: The CTA</h3>
+                                    <p class="text-base text-slate-300"><strong class="text-slate-50">Call to Action.</strong><br>Give ONE clear instruction. E.g., "Click the link in our bio". Never ask to like, comment, AND click.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide">
+                <div class="slide-content">
+                    <h2 class="slide-title">Structure in Action: B2B Example</h2>
+                    <div class="flex-grow grid grid-cols-2 gap-12 items-center">
+                        <div class="pr-8">
+                            <p class="text-2xl mb-6 text-sky-400 font-bold">Scenario: B2B Cyber Security</p>
+                            <ul class="space-y-6">
+                                <li class="relative pl-8 text-lg">
+                                    <span class="absolute left-0 text-teal-400 font-bold">✓</span>
+                                    <strong class="text-teal-400">Hook (0-5s):</strong> "If your business uses default admin passwords, you are 3 minutes away from a data wipe."
+                                </li>
+                                <li class="relative pl-8 text-lg">
+                                    <span class="absolute left-0 text-teal-400 font-bold">✓</span>
+                                    <strong class="text-teal-400">Value (5-30s):</strong> "Here is how hackers bypass basic firewalls. See this code screen? It takes a bot 12s to crack an 8-letter password."
+                                </li>
+                                <li class="relative pl-8 text-lg">
+                                    <span class="absolute left-0 text-teal-400 font-bold">✓</span>
+                                    <strong class="text-teal-400">Bait (30-40s):</strong> "Fixing this manually is messy, but our automated diagnostic patch does it in seconds."
+                                </li>
+                                <li class="relative pl-8 text-lg">
+                                    <span class="absolute left-0 text-teal-400 font-bold">✓</span>
+                                    <strong class="text-teal-400">CTA (40-45s):</strong> "Click the link in our bio to download our free 1-click diagnostic security checklist."
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="flex justify-center items-center">
+                            <div class="image-wrapper vertical relative bg-slate-900 flex items-center justify-center">
+                                <img src="https://placehold.co/270x480/0F172A/38BDF8?text=9:16+Mobile+View%0A%0A(Safe+Zone)" alt="Vertical 9:16 Format" class="w-full h-full object-cover opacity-80">
+                                <div class="absolute bottom-10 right-4 flex flex-col gap-4">
+                                    <div class="w-10 h-10 bg-white/20 rounded-full"></div>
+                                    <div class="w-10 h-10 bg-white/20 rounded-full"></div>
+                                    <div class="w-10 h-10 bg-white/20 rounded-full"></div>
+                                </div>
+                                <div class="absolute bottom-4 left-4 right-16 h-12 bg-white/10 rounded-lg"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide">
+                <div class="slide-content">
+                    <h2 class="slide-title">5 Hook Formulas to Boost Retention</h2>
+                    <div class="flex-grow flex items-center justify-center">
+                        <ul class="w-full max-w-4xl space-y-2">
+                            <li class="bg-slate-900/40 border-l-4 border-indigo-400 rounded-r-lg py-3 px-4 flex items-start gap-4 hover:bg-slate-900/60 transition-colors">
+                                <i class="fa-solid fa-bolt text-indigo-400 text-xl mt-0.5 w-8 text-center flex-shrink-0"></i>
+                                <div>
+                                    <strong class="text-slate-50 text-base block mb-0.5">The Pain Point</strong>
+                                    <span class="text-slate-300 text-sm leading-relaxed">Directly address a specific problem. <em>(E.g., "Steering wheel shaking when you brake on the highway? Check these 3 parts.")</em></span>
+                                </div>
+                            </li>
+                            <li class="bg-slate-900/40 border-l-4 border-indigo-400 rounded-r-lg py-3 px-4 flex items-start gap-4 hover:bg-slate-900/60 transition-colors">
+                                <i class="fa-solid fa-brain text-indigo-400 text-xl mt-0.5 w-8 text-center flex-shrink-0"></i>
+                                <div>
+                                    <strong class="text-slate-50 text-base block mb-0.5">Counter-intuitive Fact</strong>
+                                    <span class="text-slate-300 text-sm leading-relaxed">Break conventional wisdom. <em>(E.g., "The used cooking oil you throw away can actually power airplanes.")</em></span>
+                                </div>
+                            </li>
+                            <li class="bg-slate-900/40 border-l-4 border-indigo-400 rounded-r-lg py-3 px-4 flex items-start gap-4 hover:bg-slate-900/60 transition-colors">
+                                <i class="fa-solid fa-triangle-exclamation text-indigo-400 text-xl mt-0.5 w-8 text-center flex-shrink-0"></i>
+                                <div>
+                                    <strong class="text-slate-50 text-base block mb-0.5">Negative Warning</strong>
+                                    <span class="text-slate-300 text-sm leading-relaxed">Trigger loss aversion. <em>(E.g., "Don't spend a single dollar on Ads until you've checked these 3 website settings.")</em></span>
+                                </div>
+                            </li>
+                            <li class="bg-slate-900/40 border-l-4 border-indigo-400 rounded-r-lg py-3 px-4 flex items-start gap-4 hover:bg-slate-900/60 transition-colors">
+                                <i class="fa-solid fa-arrow-right-arrow-left text-indigo-400 text-xl mt-0.5 w-8 text-center flex-shrink-0"></i>
+                                <div>
+                                    <strong class="text-slate-50 text-base block mb-0.5">Before & After</strong>
+                                    <span class="text-slate-300 text-sm leading-relaxed">Visual impact. 0-1s: Show messy, unorganized state. 1-3s: Rapidly transition to the perfect, standardized result.</span>
+                                </div>
+                            </li>
+                            <li class="bg-slate-900/40 border-l-4 border-indigo-400 rounded-r-lg py-3 px-4 flex items-start gap-4 hover:bg-slate-900/60 transition-colors">
+                                <i class="fa-solid fa-bullseye text-indigo-400 text-xl mt-0.5 w-8 text-center flex-shrink-0"></i>
+                                <div>
+                                    <strong class="text-slate-50 text-base block mb-0.5">Audience Call-out</strong>
+                                    <span class="text-slate-300 text-sm leading-relaxed">Filter traffic by location or job. <em>(E.g., "If you commute through the Klang Valley traffic every day, save this list.")</em></span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide">
+                <div class="slide-content">
+                    <h2 class="slide-title">Zero-Budget Filming Hacks</h2>
+                    <div class="flex-grow grid grid-cols-2 gap-10 items-stretch">
+                        <div class="bg-slate-900/60 border border-sky-400/20 rounded-xl p-8 flex flex-col justify-center">
+                            <h3 class="text-2xl font-bold text-sky-400 mb-3">1. Audio > Video Quality</h3>
+                            <p class="text-lg text-slate-300 mb-8">People tolerate shaky video, but swipe away from noisy audio. <strong class="text-slate-50">Rule:</strong> Speak clearly near the phone, or use a cheap wireless mic.</p>
+                            
+                            <h3 class="text-2xl font-bold text-sky-400 mb-3">2. Clean Your Lens!</h3>
+                            <p class="text-lg text-slate-300">90% of "blurry" videos are caused by fingerprint grease. <strong class="text-slate-50">Rule:</strong> Always wipe your phone lens with your shirt before recording.</p>
+                        </div>
+                        <div class="bg-slate-900/60 border border-sky-400/20 rounded-xl p-8 flex flex-col justify-center">
+                            <h3 class="text-2xl font-bold text-sky-400 mb-3">3. Use "Window Light"</h3>
+                            <p class="text-lg text-slate-300 mb-8">No expensive lights needed. <strong class="text-slate-50">Rule:</strong> Stand facing a large window. Never film with the window behind you (you'll look like a shadow).</p>
+                            
+                            <h3 class="text-2xl font-bold text-sky-400 mb-3">4. Eye-Level Framing</h3>
+                            <p class="text-lg text-slate-300">Don't hold the phone too low or too high. <strong class="text-slate-50">Rule:</strong> Keep the camera exactly at eye level to look natural and trustworthy.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide">
+                <div class="slide-content">
+                    <h2 class="slide-title">AI Copywriting Strategy (Using Gemini)</h2>
+                    <div class="flex-grow flex items-center justify-center">
+                        <div class="flex gap-8 items-stretch w-full">
+                            <div class="flex-1 bg-slate-900/60 border border-sky-400/20 rounded-xl p-8">
+                                <i class="fa-solid fa-robot text-sky-400 text-5xl mb-6 block"></i>
+                                <h3 class="text-2xl font-bold text-slate-50 mb-4">Set the Persona</h3>
+                                <p class="text-lg text-slate-300">Tell Gemini: <em>"Act as a viral TikTok strategist for a B2B company."</em> Ask it to generate 3 different Hook options based on formulas.</p>
+                            </div>
+                            <div class="flex-1 bg-slate-900/60 border border-sky-400/20 rounded-xl p-8">
+                                <i class="fa-solid fa-pen-nib text-sky-400 text-5xl mb-6 block"></i>
+                                <h3 class="text-2xl font-bold text-slate-50 mb-4">Platform Specific Copy</h3>
+                                <p class="text-lg text-slate-300">Different platforms need different captions. Ask Gemini to write a punchy caption for TikTok, and a slightly longer one for IG Reels.</p>
+                            </div>
+                            <div class="flex-1 bg-slate-900/60 border border-sky-400/20 rounded-xl p-8">
+                                <i class="fa-solid fa-tags text-sky-400 text-5xl mb-6 block"></i>
+                                <h3 class="text-2xl font-bold text-slate-50 mb-4">Smart Tagging</h3>
+                                <p class="text-lg text-slate-300">Stop spamming 30 tags. Ask Gemini: <em>"Give me 5 relevant hashtags: 2 broad industry, 2 niche service, and 1 brand tag."</em></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide">
+                <div class="slide-content items-center justify-center text-center">
+                    <h2 class="text-[100px] font-bold text-sky-400 mb-6 tracking-wide">Q&amp;A</h2>
+                    <p class="text-3xl text-slate-300">Thank you for your attention. Any questions?</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Navigation Overlay -->
+    <div class="fixed bottom-6 right-6 flex items-center gap-6 bg-slate-900/80 px-6 py-3 rounded-full backdrop-blur-sm border border-slate-700 z-50 shadow-2xl">
+        <button id="prev-btn" class="nav-btn w-10 h-10 rounded-full flex items-center justify-center cursor-pointer" aria-label="Previous Slide">
+            <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <div id="slide-counter" class="text-slate-300 font-semibold tracking-widest text-sm">
+            1 / 9
+        </div>
+        <button id="next-btn" class="nav-btn w-10 h-10 rounded-full flex items-center justify-center cursor-pointer" aria-label="Next Slide">
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
+    </div>
+
+    <!-- Keyboard Hint Overlay -->
+    <div class="fixed top-6 right-6 text-slate-500 text-sm hidden md:flex items-center gap-2 z-50">
+        <i class="fa-regular fa-keyboard"></i> Use arrow keys to navigate
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const slides = document.querySelectorAll('.slide');
+            const totalSlides = slides.length;
+            let currentSlide = 0;
+            
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const counter = document.getElementById('slide-counter');
+            const progressBar = document.getElementById('progress-bar');
+            const presentationArea = document.getElementById('presentation-area');
+
+            // --- Functionality: Scaling for Presentation ---
+            function resizePresentation() {
+                // The base dimensions of our presentation area
+                const baseWidth = 1280;
+                const baseHeight = 720;
+                
+                // Current window dimensions
+                const winWidth = window.innerWidth;
+                const winHeight = window.innerHeight;
+                
+                // Calculate scale to fit screen, leaving a tiny bit of padding (95%)
+                const scaleX = winWidth / baseWidth;
+                const scaleY = winHeight / baseHeight;
+                const scale = Math.min(scaleX, scaleY) * 0.95;
+                
+                // Apply scaling
+                presentationArea.style.transform = `scale(${scale})`;
+            }
+
+            // Listen for window resize to maintain aspect ratio
+            window.addEventListener('resize', resizePresentation);
+            // Initial call
+            resizePresentation();
+
+
+            // --- Functionality: Navigation ---
+            function updateUI() {
+                // Update slides classes
+                slides.forEach((slide, index) => {
+                    if (index === currentSlide) {
+                        slide.classList.add('active');
+                    } else {
+                        slide.classList.remove('active');
+                    }
+                });
+
+                // Update counter
+                counter.textContent = `${currentSlide + 1} / ${totalSlides}`;
+
+                // Update Progress bar
+                const progressPercentage = ((currentSlide) / (totalSlides - 1)) * 100;
+                progressBar.style.width = `${progressPercentage}%`;
+
+                // Update Buttons
+                prevBtn.disabled = currentSlide === 0;
+                nextBtn.disabled = currentSlide === totalSlides - 1;
+            }
+
+            function goToNextSlide() {
+                if (currentSlide < totalSlides - 1) {
+                    currentSlide++;
+                    updateUI();
+                }
+            }
+
+            function goToPrevSlide() {
+                if (currentSlide > 0) {
+                    currentSlide--;
+                    updateUI();
+                }
+            }
+
+            // Button Event Listeners
+            nextBtn.addEventListener('click', goToNextSlide);
+            prevBtn.addEventListener('click', goToPrevSlide);
+
+            // Keyboard Event Listeners
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight' || e.key === 'Space' || e.key === ' ') {
+                    goToNextSlide();
+                } else if (e.key === 'ArrowLeft') {
+                    goToPrevSlide();
+                }
+            });
+
+            // Touch / Swipe Event Listeners for Mobile
+            let touchStartX = 0;
+            let touchEndX = 0;
+
+            window.addEventListener('touchstart', e => {
+                touchStartX = e.changedTouches[0].screenX;
+            });
+
+            window.addEventListener('touchend', e => {
+                touchEndX = e.changedTouches[0].screenX;
+                handleSwipe();
+            });
+
+            function handleSwipe() {
+                // Swipe threshold of 50px
+                if (touchEndX < touchStartX - 50) {
+                    goToNextSlide(); // Swipe left -> Next
+                }
+                if (touchEndX > touchStartX + 50) {
+                    goToPrevSlide(); // Swipe right -> Prev
+                }
+            }
+
+            // Initialize UI state
+            updateUI();
+        });
+    </script>
+</body>
+</html>
